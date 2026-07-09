@@ -3,8 +3,40 @@
    =========================================== */
 
 const STORAGE_KEY = "MentorOS_DB";
+const FIRESTORE_COLLECTION = "mentoros";
+const FIRESTORE_DOCUMENT = "database";
 
 const Database = {
+
+    async syncFromFirebase() {
+        try {
+            const doc = await db.collection(FIRESTORE_COLLECTION)
+                .doc(FIRESTORE_DOCUMENT)
+                .get();
+
+            if (doc.exists) {
+                localStorage.setItem(
+                    STORAGE_KEY,
+                    JSON.stringify(doc.data())
+                );
+                console.log("☁️ Database synced from Firebase");
+            }
+        } catch (error) {
+            console.error("Firebase sync failed:", error);
+        }
+    },
+
+    async syncToFirebase(database) {
+        try {
+            await db.collection(FIRESTORE_COLLECTION)
+                .doc(FIRESTORE_DOCUMENT)
+                .set(database);
+
+            console.log("☁️ Database synced to Firebase");
+        } catch (error) {
+            console.error("Firebase upload failed:", error);
+        }
+    },
 
     /* =======================================
        Initialize Database
@@ -26,6 +58,8 @@ const Database = {
             );
 
         }
+
+        this.syncFromFirebase();
 
     },
 
@@ -110,6 +144,8 @@ const Database = {
         );
 
         updateLastSaved();
+
+        this.syncToFirebase(database);
 
     },
 

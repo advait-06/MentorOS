@@ -1,0 +1,27 @@
+{
+  "name": "mentoros",
+  "version": "1.0.0",
+  "description": "**MentorOS** is a modern mentor management system built for **Rising Education** to simplify mentor operations, student tracking, meeting management, daily activity logging, and session planning.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/advait-06/MentorOS.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/advait-06/MentorOS/issues"
+  },
+  "homepage": "https://github.com/advait-06/MentorOS#readme",
+  "dependencies": {
+    "firebase": "^12.15.0"
+  }
+}
