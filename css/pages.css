@@ -283,30 +283,54 @@
 @media(max-width:768px){
 
     .daily-toolbar,
-
     .mentor-header{
-
         flex-direction:column;
-
         align-items:stretch;
-
     }
 
+    .daily-filters{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .dashboard-grid,
+    .meeting-grid,
+    .mentor-grid,
+    .session-group{
+        gap:16px;
+    }
+
+    .dashboard-row{
+        gap:16px;
+    }
 }
 
 
 @media(max-width:600px){
 
     .dashboard-grid,
-
     .meeting-grid,
-
     .mentor-grid,
-
     .session-group{
-
         grid-template-columns:1fr;
-
+        gap:14px;
     }
 
+    .dashboard-row{
+        grid-template-columns:1fr;
+        gap:14px;
+    }
+
+    .page,
+    .daily-layout,
+    .sessions-layout,
+    .meeting-layout,
+    .mentor-layout,
+    .settings-layout{
+        gap:18px;
+    }
+
+    .empty-state{
+        padding:48px 16px;
+    }
 }

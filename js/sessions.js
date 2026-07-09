@@ -80,7 +80,9 @@ const Sessions = {
 
         sessionTitles.forEach(session => {
 
-            const checked = completedSessions.includes(session.id) ? "checked" : "";
+            const completedSession = completedSessions.find(s => s.id === session.id) || {};
+
+            const checked = completedSessions.some(s => s.id === session.id) ? "checked" : "";
 
             checks += `
     <label class="session-item">
@@ -91,6 +93,22 @@ const Sessions = {
             ${checked}
         >
         ${session.title}
+<div class="session-meta">
+    <input
+        type="date"
+        class="input session-date"
+        data-session-id="${session.id}"
+        value="${completedSession.date || ""}"
+    >
+
+    <input
+        type="url"
+        class="input session-drive"
+        data-session-id="${session.id}"
+        placeholder="Google Drive Link"
+        value="${completedSession.driveLink || ""}"
+    >
+</div>
     </label>`;
 
         });
@@ -269,7 +287,15 @@ const Sessions = {
 
                 if (box.checked) {
 
-                    completedSessions.push(box.dataset.sessionId);
+                    const sessionId = box.dataset.sessionId;
+                    const date = document.querySelector(`.session-date[data-session-id="${sessionId}"]`)?.value || "";
+                    const driveLink = document.querySelector(`.session-drive[data-session-id="${sessionId}"]`)?.value || "";
+
+                    completedSessions.push({
+                        id: sessionId,
+                        date,
+                        driveLink
+                    });
 
                 }
 

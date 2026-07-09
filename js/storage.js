@@ -76,17 +76,46 @@ const Database = {
             this.save(db);
         }
 
-        return (
-            db.mentorSessionProgress.find(
-                item => item.mentorId === mentorId
-            )?.completedSessions || []
-        );
+        const progress = db.mentorSessionProgress.find(
+            item => item.mentorId === mentorId
+        )?.completedSessions || [];
+
+        // Backward compatibility: convert legacy string arrays to object arrays
+        return progress.map(session => {
+            if (typeof session === "string") {
+                return {
+                    id: session,
+                    date: "",
+                    driveLink: ""
+                };
+            }
+            return {
+                id: session.id,
+                date: session.date || "",
+                driveLink: session.driveLink || ""
+            };
+        });
 
     },
 
     saveMentorSessionProgress(mentorId, completedSessions) {
 
         const db = this.get();
+
+        completedSessions = completedSessions.map(session => {
+            if (typeof session === "string") {
+                return {
+                    id: session,
+                    date: "",
+                    driveLink: ""
+                };
+            }
+            return {
+                id: session.id,
+                date: session.date || "",
+                driveLink: session.driveLink || ""
+            };
+        });
 
         if (!db.mentorSessionProgress) {
             db.mentorSessionProgress = [];

@@ -44,6 +44,7 @@ document.addEventListener(
 function initializeApp(){
 
     initializeNavigation();
+    initializeMobileMenu();
     initializeWorkingDate();
 
     loadPage("dashboard");
@@ -83,6 +84,51 @@ function initializeNavigation(){
 
         );
 
+    });
+
+}
+
+/* ===========================================
+   Mobile Navigation
+   =========================================== */
+
+function initializeMobileMenu(){
+
+    const menuButton = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    // Overlay support
+    let overlay = document.getElementById("sidebarOverlay");
+    if(!overlay){
+        overlay = document.createElement("div");
+        overlay.id = "sidebarOverlay";
+        overlay.style.position = "fixed";
+        overlay.style.inset = "0";
+        overlay.style.background = "rgba(0,0,0,.35)";
+        overlay.style.display = "none";
+        overlay.style.zIndex = "999";
+        document.body.appendChild(overlay);
+    }
+
+    if(!menuButton || !sidebar) return;
+
+    menuButton.addEventListener("click", ()=>{
+        const open = sidebar.classList.toggle("mobile-open");
+        overlay.style.display = open ? "block" : "none";
+    });
+
+    overlay.addEventListener("click", ()=>{
+        sidebar.classList.remove("mobile-open");
+        overlay.style.display = "none";
+    });
+
+    document.querySelectorAll(".nav-item").forEach(item=>{
+        item.addEventListener("click", ()=>{
+            if(window.innerWidth <= 600){
+                sidebar.classList.remove("mobile-open");
+                overlay.style.display = "none";
+            }
+        });
     });
 
 }
