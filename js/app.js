@@ -43,9 +43,8 @@ document.addEventListener(
 
 function initializeApp(){
 
-    updateDate();
-
     initializeNavigation();
+    initializeWorkingDate();
 
     loadPage("dashboard");
 
@@ -207,38 +206,30 @@ function clearContent(){
 
 
 /* ===========================================
-   Date
+   Working Date
    =========================================== */
 
-function updateDate(){
+function initializeWorkingDate() {
 
-    const today=
+    const input = document.getElementById("workingDate");
+    const previous = document.getElementById("previousDayBtn");
+    const next = document.getElementById("nextDayBtn");
+    const today = document.getElementById("todayBtn");
 
-        new Date();
+    input.value = AppState.getWorkingDate();
 
-    document.getElementById(
+    previous.addEventListener("click", () => AppState.previousDay());
+    next.addEventListener("click", () => AppState.nextDay());
+    today.addEventListener("click", () => AppState.today());
 
-        "todayDate"
+    input.addEventListener("change", (event) => {
+        AppState.setWorkingDate(event.target.value);
+    });
 
-    ).textContent=
-
-        today.toLocaleDateString(
-
-            "en-IN",
-
-            {
-
-                weekday:"long",
-
-                day:"numeric",
-
-                month:"long",
-
-                year:"numeric"
-
-            }
-
-        );
+    AppState.subscribe((date) => {
+        input.value = date;
+        loadPage(App.currentPage);
+    });
 
 }
 

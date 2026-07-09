@@ -146,14 +146,21 @@ const Mentors = {
         const meeting = meetings.find(item => item.mentorId === mentor.id);
         const meetingCount = meeting ? meeting.count : 0;
 
-        const today = new Date().toISOString().split("T")[0];
-        const activity = Database.getDailyActivity().find(
-            item => item.mentorId === mentor.id && item.date === today
+        const workingDate = AppState.getWorkingDate();
+        const nextWorkingDay = new Date(workingDate);
+        nextWorkingDay.setDate(nextWorkingDay.getDate() + 1);
+        const nextWorkingDate = nextWorkingDay.toISOString().split("T")[0];
+        const activity = Database.getDailyActivityByDate(workingDate).find(
+            item => item.mentorId === mentor.id
+        ) || {};
+        const nextDayActivity = Database.getDailyActivityByDate(nextWorkingDate).find(
+            item => item.mentorId === mentor.id
         ) || {};
 
         const templates = Database.getSessionTemplates(
             mentor.group.startsWith("P") ? "premium" : "elite"
         );
+        const completedSessions = Database.getMentorSessionProgress(mentor.id);
 
         const premiumGroups = Database.getPremiumGroups();
         const eliteGroups = Database.getEliteGroups();
@@ -195,13 +202,13 @@ const Mentors = {
             </div>
 
             <div class="glass-card">
-                <h4>Today's Activity</h4>
+                <h4>Working Day Activity</h4>
 
                 <label><input id="activityCalls" type="checkbox" ${activity.calls ? "checked" : ""}> Calls</label><br>
                 <label><input id="activityDMs" type="checkbox" ${activity.dms ? "checked" : ""}> DMs</label><br>
                 <label><input id="activityFollowUps" type="checkbox" ${activity.followUps ? "checked" : ""}> Follow Ups</label><br>
                 <label><input id="activityQueries" type="checkbox" ${activity.queries ? "checked" : ""}> Queries</label><br>
-                <label><input id="activityAvailable" type="checkbox" ${activity.available ? "checked" : ""}> Available</label><br><br>
+                <label><input id="activityAvailable" type="checkbox" ${nextDayActivity.available ? "checked" : ""}> Available Next Working Day</label><br><br>
 
                 <button id="saveActivity" class="btn btn-primary">
                     Save Activity
@@ -224,7 +231,8 @@ const Mentors = {
                         <input
                             type="checkbox"
                             class="session-check"
-                            data-session="${session.id}">
+                            data-session-id="${session.id}"
+                            ${completedSessions.includes(session.id) ? "checked" : ""}>
                         ${session.title}
                     </label><br>
                 `).join("") : `<p class="muted">No session templates available.</p>`}
@@ -259,37 +267,49 @@ const Mentors = {
         });
 
         document.getElementById("saveActivity")?.addEventListener("click", () => {
-
-            const activities = Database.getDailyActivity();
-
+            // Save today's activity (no available property)
             const entry = {
                 mentorId: mentor.id,
-                date: today,
+                date: workingDate,
                 calls: document.getElementById("activityCalls").checked,
                 dms: document.getElementById("activityDMs").checked,
                 followUps: document.getElementById("activityFollowUps").checked,
-                queries: document.getElementById("activityQueries").checked,
-                available: document.getElementById("activityAvailable").checked
+                queries: document.getElementById("activityQueries").checked
             };
-
-            const index = activities.findIndex(
-                item => item.mentorId === mentor.id && item.date === today
+            Database.saveDailyActivity(
+                workingDate,
+                [entry]
             );
-
-            if (index >= 0) {
-                activities[index] = entry;
+            // Save next working day's availability for this mentor, preserving other fields
+            const availableNextDay = document.getElementById("activityAvailable").checked;
+            const nextWorkingDay = new Date(workingDate);
+            nextWorkingDay.setDate(nextWorkingDay.getDate() + 1);
+            const nextWorkingDate = nextWorkingDay.toISOString().split("T")[0];
+            // Load existing entry for next working day
+            const nextDayEntries = Database.getDailyActivityByDate(nextWorkingDate);
+            let updatedNextDayEntry = nextDayEntries.find(e => e.mentorId === mentor.id);
+            if (updatedNextDayEntry) {
+                updatedNextDayEntry = { ...updatedNextDayEntry, available: availableNextDay };
             } else {
-                activities.push(entry);
+                updatedNextDayEntry = {
+                    mentorId: mentor.id,
+                    date: nextWorkingDate,
+                    available: availableNextDay
+                };
             }
-
-            Database.saveDailyActivity(activities);
-
-            UI.toast("Activity Saved");
+            Database.saveDailyActivity(
+                nextWorkingDate,
+                [updatedNextDayEntry]
+            );
+            UI.toast("Working Day activity saved. Next Working Day availability updated.");
         });
 
         document.querySelectorAll(".session-check").forEach(box => {
             box.addEventListener("change", () => {
-                UI.toast("Session progress feature coming in the next update.");
+                const selected = [...document.querySelectorAll(".session-check:checked")]
+                    .map(item => item.dataset.sessionId);
+                Database.saveMentorSessionProgress(mentor.id, selected);
+                UI.toast("Session progress saved.");
             });
         });
     },

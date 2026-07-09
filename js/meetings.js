@@ -39,72 +39,38 @@ const Meetings = {
         let cards = "";
 
         mentors.forEach(mentor => {
-
             const count = counts[mentor.id] || 0;
-
             cards += `
-
             <div class="glass-card">
-
                 <div class="space-between">
-
                     <div>
-
                         <h3>${mentor.name}</h3>
-
                         <p>${mentor.group}</p>
-
                     </div>
-UI.badge(`${count} Total`, count > 0 ? "success" : "secondary")UI.badge("Meetings","primary")}
-
+                    ${UI.badge(`${count} Total`, count > 0 ? "success" : "secondary")}
                 </div>
-
                 <br>
-
                 <div class="row">
-
                     <button
-
                         class="btn btn-danger"
-
                         data-id="${mentor.id}"
-
                         data-action="decrease"
-
-                        UI.toast("Session progress feature coming in the next update.");
-
                     >
-
                         −
-
                     </button>
-
                     <h2 id="count-${mentor.id}">
-
                         ${count}
-
                     </h2>
-
                     <button
-
                         class="btn btn-success"
-
                         data-id="${mentor.id}"
-
                         data-action="increase"
-
                     >
-
                         +
-
                     </button>
-
                 </div>
-
             </div>
-
             `;
-
         });
 
         UI.render(`

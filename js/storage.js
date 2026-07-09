@@ -29,6 +29,56 @@ const Database = {
 
     },
 
+    /* =======================================
+       Mentor Session Progress
+       ======================================= */
+
+    getMentorSessionProgress(mentorId) {
+
+        const db = this.get();
+
+        if (!db.mentorSessionProgress) {
+            db.mentorSessionProgress = [];
+            this.save(db);
+        }
+
+        return (
+            db.mentorSessionProgress.find(
+                item => item.mentorId === mentorId
+            )?.completedSessions || []
+        );
+
+    },
+
+    saveMentorSessionProgress(mentorId, completedSessions) {
+
+        const db = this.get();
+
+        if (!db.mentorSessionProgress) {
+            db.mentorSessionProgress = [];
+        }
+
+        const existing = db.mentorSessionProgress.find(
+            item => item.mentorId === mentorId
+        );
+
+        if (existing) {
+            existing.completedSessions = completedSessions;
+            existing.updatedAt = new Date().toISOString();
+        } else {
+            db.mentorSessionProgress.push({
+                id: crypto.randomUUID(),
+                mentorId,
+                completedSessions,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            });
+        }
+
+        this.save(db);
+
+    },
+
 
 
     /* =======================================
@@ -144,11 +194,25 @@ const Database = {
         return this.get().dailyActivity || [];
     },
 
-    saveDailyActivity(activity) {
+    getDailyActivityByDate(date) {
+        return this.getDailyActivity().filter(item => item.date === date);
+    },
+
+    saveDailyActivity(date, activities) {
 
         const db = this.get();
 
-        db.dailyActivity = activity;
+        db.dailyActivity = db.dailyActivity.filter(
+            item => item.date !== date
+        );
+
+        activities.forEach(activity => {
+            db.dailyActivity.push({
+                ...activity,
+                date,
+                updatedAt: new Date().toISOString()
+            });
+        });
 
         this.save(db);
 
@@ -159,47 +223,37 @@ const Database = {
         const db = this.get();
 
         const index = db.dailyActivity.findIndex(
-
             activity =>
-
                 activity.mentorId === entry.mentorId &&
-
                 activity.date === entry.date
-
         );
 
         if(index !== -1){
-
             db.dailyActivity[index] = {
-
                 ...db.dailyActivity[index],
-
                 ...entry,
-
                 updatedAt: new Date().toISOString()
-
             };
-
         }
-
         else{
-
             db.dailyActivity.push({
-
                 id: crypto.randomUUID(),
-
                 createdAt: new Date().toISOString(),
-
                 updatedAt: new Date().toISOString(),
-
                 ...entry
-
             });
-
         }
-
         this.save(db);
+    },
 
+    getWorkingDate() {
+        return AppState.getWorkingDate();
+    },
+
+    getWorkingDayActivity() {
+        return this.getDailyActivityByDate(
+            this.getWorkingDate()
+        );
     },
 
 

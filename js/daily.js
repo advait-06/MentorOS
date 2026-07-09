@@ -32,12 +32,19 @@ const Daily = {
 
         let rows = "";
 
+        const workingDate = AppState.getWorkingDate();
+        const tomorrow = new Date(workingDate);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const tomorrowDate = tomorrow.toISOString().split("T")[0];
+
         mentors.forEach(mentor => {
 
-            const today = new Date().toISOString().split("T")[0];
-            const activity = Database.getDailyActivity();
-            const entry = activity.find(
-                item => item.mentorId === mentor.id && item.date === today
+            const entry = Database.getDailyActivityByDate(workingDate).find(
+                item => item.mentorId === mentor.id
+            ) || {};
+
+            const tomorrowEntry = Database.getDailyActivityByDate(tomorrowDate).find(
+                item => item.mentorId === mentor.id
             ) || {};
 
             rows += `
@@ -60,7 +67,7 @@ const Daily = {
 
                 <td><input type="checkbox" class="checkbox daily-check" data-id="${mentor.id}" data-field="dedicatedSession" ${entry.dedicatedSession ? "checked" : ""}></td>
 
-                <td><input type="checkbox" class="checkbox daily-check" data-id="${mentor.id}" data-field="available" ${entry.available ? "checked" : ""}></td>
+                <td><input type="checkbox" class="checkbox daily-check" data-id="${mentor.id}" data-field="available" ${tomorrowEntry.available ? "checked" : ""}></td>
 
             </tr>
 
@@ -76,10 +83,10 @@ const Daily = {
 
                 <div>
                     <h2>📋 Daily Activity</h2>
-                    <p class="muted">Bulk update today's activity for all mentors. Individual updates are available from the Mentor Profile.</p>
+                    <p class="muted">Record mentor activity for the selected Working Date and plan mentor availability for the next Working Day. Historical records remain fully editable.</p>
                 </div>
 
-                ${UI.button("💾 Save Today's Activity","primary","saveDaily")}
+                ${UI.button("💾 Save Activity","primary","saveDaily")}
 
             </div>
 
@@ -143,7 +150,7 @@ const Daily = {
 
                                 <th>Dedicated</th>
 
-                                <th>Available</th>
+                                <th>Available Next Working Day</th>
 
                             </tr>
 
@@ -240,56 +247,88 @@ const Daily = {
     save() {
 
         const rows = document.querySelectorAll(
-
             ".daily-check"
-
         );
 
         const data = {};
 
+        const workingDate = AppState.getWorkingDate();
+        const tomorrow = new Date(workingDate);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const tomorrowDate = tomorrow.toISOString().split("T")[0];
+
+        Database.getMentors().forEach(mentor => {
+            data[mentor.id] = {
+                mentorId: mentor.id,
+                date: workingDate,
+                dms: false,
+                calls: false,
+                followUps: false,
+                queries: false,
+                generalSession: false,
+                dedicatedSession: false,
+                available: false
+            };
+        });
+
         rows.forEach(box => {
-
             const id = box.dataset.id;
-
             const field = box.dataset.field;
-
             if (!data[id]) {
-
                 data[id] = {
-
                     mentorId: id,
-
-                    date: new Date()
-
-                        .toISOString()
-
-                        .split("T")[0]
-
+                    date: workingDate
                 };
-
             }
-
             data[id][field] = box.checked;
-
         });
 
-        const activity = Database.getDailyActivity();
-
-        Object.values(data).forEach(entry => {
-            const index = activity.findIndex(
-                item => item.mentorId === entry.mentorId && item.date === entry.date
-            );
-
-            if (index >= 0) {
-                activity[index] = entry;
-            } else {
-                activity.push(entry);
-            }
+        // Extract today's activity fields except available
+        const todayActivities = Object.values(data).map(item => {
+            return {
+                mentorId: item.mentorId,
+                date: workingDate,
+                dms: item.dms,
+                calls: item.calls,
+                followUps: item.followUps,
+                queries: item.queries,
+                generalSession: item.generalSession,
+                dedicatedSession: item.dedicatedSession,
+                available: false // explicitly false for today
+            };
         });
 
-        Database.saveDailyActivity(activity);
+        Database.saveDailyActivity(
+            workingDate,
+            todayActivities
+        );
 
-        UI.toast("Daily Activity Saved Successfully");
+        // Now save tomorrow's availability separately
+        const tomorrowActivities = Database.getDailyActivityByDate(tomorrowDate);
+
+        const updatedTomorrowActivities = [];
+
+        Database.getMentors().forEach(mentor => {
+            const existingEntry = tomorrowActivities.find(item => item.mentorId === mentor.id) || {mentorId: mentor.id, date: tomorrowDate};
+            updatedTomorrowActivities.push({
+                mentorId: mentor.id,
+                date: tomorrowDate,
+                dms: existingEntry.dms || false,
+                calls: existingEntry.calls || false,
+                followUps: existingEntry.followUps || false,
+                queries: existingEntry.queries || false,
+                generalSession: existingEntry.generalSession || false,
+                dedicatedSession: existingEntry.dedicatedSession || false,
+                available: data[mentor.id].available
+            });
+        });
+
+        Database.saveDailyActivity(
+            tomorrowDate,
+            updatedTomorrowActivities
+        );
+
+        UI.toast(`Activity saved for the Working Date. Next Working Day availability updated.`);
 
     }
 

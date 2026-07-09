@@ -6,9 +6,11 @@ const Sessions = {
 
     render() {
 
-        const premiumSessions = Database.getSessionTemplates("premium");
+        const mentors = Database.getMentors();
 
-        const eliteSessions = Database.getSessionTemplates("elite");
+        const mentorOptions = mentors.map(mentor =>
+            `<option value="${mentor.id}">${mentor.name} (${mentor.group})</option>`
+        ).join("");
 
         const html = `
 
@@ -26,17 +28,12 @@ const Sessions = {
 
             </div>
 
-            ${this.renderCategory(
-                "⭐ Premium Sessions",
-                "premium",
-                premiumSessions
-            )}
+            <select id="mentorSessionSelect">
+                <option value="">Select Mentor</option>
+                ${mentorOptions}
+            </select>
 
-            ${this.renderCategory(
-                "👑 Elite Sessions",
-                "elite",
-                eliteSessions
-            )}
+            <div id="mentorSessionContainer"></div>
 
         </div>
 
@@ -45,6 +42,70 @@ const Sessions = {
         UI.render(html);
 
         this.attachEvents();
+
+    },
+
+
+
+    renderMentorSessions(mentorId) {
+
+        const container = document.getElementById("mentorSessionContainer");
+
+        if (!mentorId) {
+
+            container.innerHTML = UI.card(
+
+                "Mentor Sessions",
+
+                "<p>Select a mentor to manage conducted sessions.</p>",
+
+                "glass-card"
+
+            );
+
+            return;
+
+        }
+
+        const premiumTemplates = Database.getSessionTemplates("premium");
+
+        const sessionTitles = premiumTemplates.map(session => ({
+            id: session.id,
+            title: session.title
+        }));
+
+        const completedSessions = Database.getMentorSessionProgress?.(mentorId) || [];
+
+        let checks = "";
+
+        sessionTitles.forEach(session => {
+
+            const checked = completedSessions.includes(session.id) ? "checked" : "";
+
+            checks += `
+    <label class="session-item">
+        <input
+            type="checkbox"
+            class="checkbox mentor-session-check"
+            data-session-id="${session.id}"
+            ${checked}
+        >
+        ${session.title}
+    </label>`;
+
+        });
+
+        container.innerHTML = `
+
+        <div class="glass-card session-card">
+
+            <h3>Premium Sessions</h3>
+
+            ${checks}
+
+        </div>
+
+        `;
 
     },
 
@@ -166,62 +227,57 @@ const Sessions = {
 
             );
 
+        document
+
+            .getElementById("mentorSessionSelect")
+
+            ?.addEventListener(
+
+                "change",
+
+                e => this.renderMentorSessions(e.target.value)
+
+            );
+
+        this.renderMentorSessions(document.getElementById("mentorSessionSelect")?.value || "");
+
     },
 
 
 
     save(){
 
-        const premium={};
+        const mentorSelect = document.getElementById("mentorSessionSelect");
 
-        const elite={};
+        const mentorId = mentorSelect?.value;
+
+        if (!mentorId) {
+
+            UI.toast("Please select a mentor first.");
+
+            return;
+
+        }
+
+        const completedSessions = [];
 
         document
 
-            .querySelectorAll(".session-check")
+            .querySelectorAll(".mentor-session-check")
 
-            .forEach(box=>{
+            .forEach(box => {
 
-                const type=
+                if (box.checked) {
 
-                    box.dataset.type;
-
-                const group=
-
-                    box.dataset.group;
-
-                const session=
-
-                    box.dataset.session;
-
-                const target=
-
-                    type==="premium"
-
-                    ? premium
-
-                    : elite;
-
-                if(!target[group]){
-
-                    target[group]={};
+                    completedSessions.push(box.dataset.sessionId);
 
                 }
 
-                target[group][session]=
-
-                    box.checked;
-
             });
 
-        Database.saveSessionTemplates("premium", premium);
-        Database.saveSessionTemplates("elite", elite);
+        Database.saveMentorSessionProgress(mentorId, completedSessions);
 
-        UI.toast(
-
-            "Sessions Saved Successfully"
-
-        );
+        UI.toast("Session progress saved.");
 
     }
 
