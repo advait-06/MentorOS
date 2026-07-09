@@ -125,3 +125,4 @@ MentorOS/
 **Rising Education**
 
 MentorOS was created to streamline mentor management, improve operational efficiency, and provide a structured workflow for mentor teams.
+Created by Advait!
