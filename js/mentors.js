@@ -161,6 +161,7 @@ const Mentors = {
             mentor.group.startsWith("P") ? "premium" : "elite"
         );
         const completedSessions = Database.getMentorSessionProgress(mentor.id);
+        const completedSessionIds = completedSessions.map(session => session.id);
 
         const premiumGroups = Database.getPremiumGroups();
         const eliteGroups = Database.getEliteGroups();
@@ -199,6 +200,9 @@ const Mentors = {
                 <button id="saveProfile" class="btn btn-primary">
                     💾 Save Profile
                 </button>
+                <button id="deleteMentor" class="btn btn-danger">
+                    🗑 Delete Mentor
+                </button>
             </div>
 
             <div class="glass-card">
@@ -232,7 +236,7 @@ const Mentors = {
                             type="checkbox"
                             class="session-check"
                             data-session-id="${session.id}"
-                            ${completedSessions.includes(session.id) ? "checked" : ""}>
+                            ${completedSessionIds.includes(session.id) ? "checked" : ""}>
                         ${session.title}
                     </label><br>
                 `).join("") : `<p class="muted">No session templates available.</p>`}
@@ -307,10 +311,25 @@ const Mentors = {
         document.querySelectorAll(".session-check").forEach(box => {
             box.addEventListener("change", () => {
                 const selected = [...document.querySelectorAll(".session-check:checked")]
-                    .map(item => item.dataset.sessionId);
+                    .map(item => ({
+                        id: item.dataset.sessionId,
+                        date: "",
+                        driveLink: ""
+                    }));
                 Database.saveMentorSessionProgress(mentor.id, selected);
                 UI.toast("Session progress saved.");
             });
+        });
+
+        document.getElementById("deleteMentor")?.addEventListener("click", () => {
+            if (!confirm(`Delete mentor "${mentor.name}"?\n\nThis action cannot be undone.`)) {
+                return;
+            }
+
+            Database.deleteMentor(mentor.id);
+            this.selectedMentorId = null;
+            UI.toast("Mentor deleted successfully.");
+            this.render();
         });
     },
 

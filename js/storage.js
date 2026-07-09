@@ -42,7 +42,7 @@ const Database = {
        Initialize Database
        ======================================= */
 
-    initialize() {
+    async initialize() {
 
         if (!localStorage.getItem(STORAGE_KEY)) {
 
@@ -59,7 +59,7 @@ const Database = {
 
         }
 
-        this.syncFromFirebase();
+        await this.syncFromFirebase();
 
     },
 
@@ -246,7 +246,30 @@ const Database = {
     },
 
     deleteMentor(id) {
-        return this.remove("mentors", id);
+
+        const db = this.get();
+
+        // Remove mentor profile
+        db.mentors = db.mentors.filter(
+            mentor => mentor.id !== id
+        );
+
+        // Remove all daily activity records
+        db.dailyActivity = (db.dailyActivity || []).filter(
+            activity => activity.mentorId !== id
+        );
+
+        // Remove meeting records
+        db.meetings = (db.meetings || []).filter(
+            meeting => meeting.mentorId !== id
+        );
+
+        // Remove session progress
+        db.mentorSessionProgress = (db.mentorSessionProgress || []).filter(
+            progress => progress.mentorId !== id
+        );
+
+        this.save(db);
     },
 
 
@@ -545,4 +568,7 @@ const Database = {
    Start Database
    =========================================== */
 
-Database.initialize();
+// Wait for Firebase sync before rendering the app
+(async () => {
+    await Database.initialize();
+})();
