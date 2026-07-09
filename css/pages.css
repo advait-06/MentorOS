@@ -1,0 +1,312 @@
+/* ===========================================
+   MentorOS Pages
+   Dashboard • Daily • Sessions • Meetings
+   =========================================== */
+
+
+/* ===========================================
+   Common Page
+   =========================================== */
+
+.page{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:30px;
+
+}
+
+
+/* ===========================================
+   Dashboard
+   =========================================== */
+
+.dashboard-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+
+    gap:24px;
+
+}
+
+.dashboard-row{
+
+    display:grid;
+
+    grid-template-columns:2fr 1fr;
+
+    gap:24px;
+
+}
+
+
+/* ===========================================
+   Daily Activity
+   =========================================== */
+
+.daily-layout{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:24px;
+
+}
+
+.daily-toolbar{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:20px;
+
+    flex-wrap:wrap;
+
+}
+
+.daily-filters{
+
+    display:flex;
+
+    gap:15px;
+
+    flex-wrap:wrap;
+
+}
+
+.daily-table{
+
+    overflow:auto;
+
+}
+
+
+/* ===========================================
+   Sessions
+   =========================================== */
+
+.sessions-layout{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:30px;
+
+}
+
+.session-group{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+
+    gap:20px;
+
+}
+
+.session-card{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:15px;
+
+}
+
+
+/* ===========================================
+   Meetings
+   =========================================== */
+
+.meeting-layout{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:25px;
+
+}
+
+.meeting-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+
+    gap:20px;
+
+}
+
+
+/* ===========================================
+   Mentors
+   =========================================== */
+
+.mentor-layout{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:24px;
+
+}
+
+.mentor-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    flex-wrap:wrap;
+
+    gap:20px;
+
+}
+
+.mentor-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+
+    gap:20px;
+
+}
+
+
+/* ===========================================
+   Settings
+   =========================================== */
+
+.settings-layout{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:25px;
+
+}
+
+.settings-section{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:18px;
+
+}
+
+
+/* ===========================================
+   Empty State
+   =========================================== */
+
+.empty-state{
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    text-align:center;
+
+    padding:80px 20px;
+
+    gap:20px;
+
+}
+
+.empty-state h2{
+
+    color:var(--secondary);
+
+}
+
+.empty-state p{
+
+    max-width:500px;
+
+}
+
+
+/* ===========================================
+   Loading
+   =========================================== */
+
+.loading{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    height:300px;
+
+}
+
+
+/* ===========================================
+   Responsive
+   =========================================== */
+
+@media(max-width:1024px){
+
+    .dashboard-row{
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+
+
+@media(max-width:768px){
+
+    .daily-toolbar,
+
+    .mentor-header{
+
+        flex-direction:column;
+
+        align-items:stretch;
+
+    }
+
+}
+
+
+@media(max-width:600px){
+
+    .dashboard-grid,
+
+    .meeting-grid,
+
+    .mentor-grid,
+
+    .session-group{
+
+        grid-template-columns:1fr;
+
+    }
+
+}

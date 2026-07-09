@@ -1,0 +1,380 @@
+/* ===========================================
+   MentorOS Layout
+   Sidebar • Topbar • Main • Footer
+   =========================================== */
+
+
+/* ===========================================
+   Background
+   =========================================== */
+
+.background{
+
+    position:fixed;
+
+    inset:0;
+
+    z-index:-2;
+
+    background:
+        radial-gradient(circle at top left,#DBEAFE 0%,transparent 45%),
+        radial-gradient(circle at top right,#EDE9FE 0%,transparent 45%),
+        radial-gradient(circle at bottom,#DCFCE7 0%,transparent 45%),
+        var(--background);
+
+}
+
+
+/* ===========================================
+   Sidebar
+   =========================================== */
+
+#sidebar{
+
+    position:fixed;
+
+    top:0;
+
+    left:0;
+
+    width:var(--sidebar-width);
+
+    height:100vh;
+
+    padding:30px 24px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:40px;
+
+    background:rgba(255,255,255,.65);
+
+    backdrop-filter:blur(var(--blur));
+
+    -webkit-backdrop-filter:blur(var(--blur));
+
+    border-right:1px solid rgba(255,255,255,.35);
+
+    box-shadow:var(--shadow-md);
+
+}
+
+
+/* ===========================================
+   Logo
+   =========================================== */
+
+.logo{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:8px;
+
+}
+
+.logo h1{
+
+    font-size:30px;
+
+}
+
+.logo span{
+
+    color:var(--secondary);
+
+    font-size:14px;
+
+}
+
+
+/* ===========================================
+   Sidebar Navigation
+   =========================================== */
+
+#sidebarMenu{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:12px;
+
+}
+
+
+/* ===========================================
+   Main Area
+   =========================================== */
+
+#app{
+
+    margin-left:var(--sidebar-width);
+
+    min-height:100vh;
+
+    display:flex;
+
+    flex-direction:column;
+
+    overflow-x: hidden;
+
+}
+
+
+/* ===========================================
+   Topbar
+   =========================================== */
+
+#topbar{
+
+    height:85px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:0 40px;
+
+    background:rgba(255,255,255,.55);
+
+    backdrop-filter:blur(var(--blur));
+
+    -webkit-backdrop-filter:blur(var(--blur));
+
+    border-bottom:1px solid rgba(255,255,255,.35);
+
+}
+
+
+/* Left Side */
+
+#topbar .left{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:20px;
+
+}
+
+
+/* Right Side */
+
+#topbar .right{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:20px;
+
+}
+
+
+/* ===========================================
+   Search
+   =========================================== */
+
+#searchBox{
+
+    width:260px;
+
+    height:45px;
+
+    padding:0 18px;
+
+    border-radius:14px;
+
+    background:white;
+
+    box-shadow:var(--shadow-sm);
+
+    font-size:15px;
+
+}
+
+
+/* ===========================================
+   Date
+   =========================================== */
+
+#todayDate{
+
+    color:var(--secondary);
+
+    font-weight:600;
+
+}
+
+
+/* ===========================================
+   Main Content
+   =========================================== */
+
+#content{
+
+    flex:1;
+
+    padding:35px;
+
+    overflow-y:visible;
+
+}
+
+
+/* ===========================================
+   Footer / Status Bar
+   =========================================== */
+
+#statusBar{
+
+    height:55px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:0 35px;
+
+    background:white;
+
+    border-top:1px solid rgba(0,0,0,.05);
+
+    color:var(--secondary);
+
+    font-size:14px;
+
+}
+
+
+/* ===========================================
+   Cards Container
+   =========================================== */
+
+.page{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:25px;
+
+}
+
+
+/* ===========================================
+   Responsive
+   =========================================== */
+
+@media(max-width:1000px){
+
+    #sidebar{
+
+        width:90px;
+
+        padding:25px 12px;
+
+    }
+
+    .logo span{
+
+        display:none;
+
+    }
+
+    .logo h1{
+
+        font-size:22px;
+
+    }
+
+    #app{
+
+        margin-left:90px;
+
+    }
+
+    #searchBox{
+
+        width:180px;
+
+    }
+
+}
+
+
+@media(max-width:768px){
+
+    #topbar{
+
+        flex-direction:column;
+
+        height:auto;
+
+        gap:15px;
+
+        padding:20px;
+
+    }
+
+    #topbar .right{
+
+        width:100%;
+
+        justify-content:space-between;
+
+    }
+
+    #content{
+
+        padding:20px;
+
+    }
+
+    #statusBar{
+
+        flex-direction:column;
+
+        justify-content:center;
+
+        gap:5px;
+
+        height:75px;
+
+        text-align:center;
+
+    }
+
+}
+
+
+@media(max-width:600px){
+
+    #sidebar{
+
+        display:none;
+
+    }
+
+    #app{
+
+        margin-left:0;
+
+    }
+
+    #searchBox{
+
+        width:100%;
+
+    }
+
+}
